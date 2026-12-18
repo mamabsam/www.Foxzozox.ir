@@ -14,10 +14,15 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FoxzozoxApp"
+rootProject.name = "FoxzoxoxApp"
 
-// اگر ماژول اپ در مسیر پیش‌فرض ./app است:
-
-// اگر پوشه واقعی ماژول طبق تصویر داخل src/برنامه/app است، خط بالا را کامنت کن و این را فعال کن:
-// include ':app'
-// project(':app').projectDir = file('src/برنامه/app')
+// Automatically include all subprojects with a build.gradle or build.gradle.kts file
+new File(settingsDir, ".").eachDirRecurse { dir ->
+    if (new File(dir, "build.gradle").exists() || new File(dir, "build.gradle.kts").exists()) {
+        def relativePath = dir.absolutePath.substring(settingsDir.absolutePath.length())
+        def projectPath = relativePath.replace(File.separator, ":")
+        if (projectPath && projectPath != ":") {
+            include projectPath
+        }
+    }
+}
