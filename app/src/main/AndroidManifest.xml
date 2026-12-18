@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  SAM — Overlay Panel Engine (v2.2) — مدیریت: محمد سام
-  قفل سر روی نشانه‌ی قرمز | بن ۱–۲٪ | بدون روت، بدون تغییر فایل بازی
--->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
