@@ -13,6 +13,7 @@ workflows:
     environment:
       vars:
         PACKAGE_NAME: 'com.foxoz.ir'
+        PROJECT_DIR: 'app'
       java: 17
     cache:
       cache_paths:
@@ -20,18 +21,39 @@ workflows:
         - $HOME/.gradle/wrapper
         - $ANDROID_HOME/.android/build-cache
     scripts:
+      - name: Verify project structure and Gradle wrapper
+        script: |
+          set -e
+          pwd
+          ls -la
+          if [ ! -d "$PROJECT_DIR" ]; then
+            echo "ERROR: Directory '$PROJECT_DIR' not found."
+            exit 1
+          fi
+          cd "$PROJECT_DIR"
+          pwd
+          ls -la
+          if [ ! -f "./gradlew" ]; then
+            echo "ERROR: gradlew not found inside '$PROJECT_DIR'."
+            exit 1
+          fi
       - name: Set up local.properties
         script: |
           set -e
+          cd "$PROJECT_DIR"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
+          cat local.properties
       - name: Grant gradlew permission
         script: |
           set -e
-          chmod +x gradlew
+          cd "$PROJECT_DIR"
+          chmod +x ./gradlew
       - name: Build Android AAB and APK
         script: |
           set -e
-          ./gradlew bundleRelease assembleRelease --stacktrace
+          cd "$PROJECT_DIR"
+          ./gradlew --stop || true
+          ./gradlew clean bundleRelease assembleRelease --stacktrace --no-daemon
     artifacts:
       - app/build/outputs/bundle/release/*.aab
       - app/build/outputs/apk/release/*.apk
