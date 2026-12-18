@@ -13,28 +13,32 @@ workflows:
     environment:
       vars:
         PACKAGE_NAME: 'com.foxoz.ir'
-        PROJECT_DIR: 'app'
-      java: 17
+        JAVA_HOME: '/usr/lib/jvm/java-17-openjdk-amd64'
     cache:
       cache_paths:
-        - $HOME/.gradle/caches
-        - $HOME/.gradle/wrapper
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
         - $ANDROID_HOME/.android/build-cache
     scripts:
       - name: Verify project structure
         script: |
           set -e
-          cd "$PROJECT_DIR"
+          pwd
+          ls -la
           if [ ! -f "build.gradle" ]; then
-            echo "ERROR: build.gradle not found inside '$PROJECT_DIR'."
+            echo "ERROR: build.gradle not found in root directory."
             exit 1
           fi
+      - name: Set up local properties
+        script: |
+          set -e
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          cat local.properties
       - name: Build Android AAB and APK
         script: |
           set -e
-          cd "$PROJECT_DIR"
           gradle bundleRelease assembleRelease --stacktrace
     artifacts:
-      - app/build/outputs/bundle/release/*.aab
-      - app/build/outputs/apk/release/*.apk
-      - app/build/outputs/**/mapping.txt
+      - build/outputs/bundle/release/*.aab
+      - build/outputs/apk/release/*.apk
+      - build/outputs/**/mapping.txt
