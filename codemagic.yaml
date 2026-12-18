@@ -1,6 +1,8 @@
+workflows:
   android-workflow:
-    name: Android Build
+    name: Android Release Build
     max_build_duration: 60
+    instance_type: linux_x2
     triggering:
       events:
         - push
@@ -9,14 +11,28 @@
           include: true
           source: true
     environment:
-      groups:
-        - android_credentials
+      vars:
+        PACKAGE_NAME: 'com.foxoz.ir'
+      java: 17
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper
+        - $ANDROID_HOME/.android/build-cache
     scripts:
-        - android_credentials
-    scripts:
-      - name: Set up local property
-        script: echo "sdk.dir=$ANDROID_HOME" > local.properties
-      - name: Build Android AAB
-        script: ./gradlew bundleRelease
+      - name: Set up local.properties
+        script: |
+          set -e
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Grant gradlew permission
+        script: |
+          set -e
+          chmod +x gradlew
+      - name: Build Android AAB and APK
+        script: |
+          set -e
+          ./gradlew bundleRelease assembleRelease --stacktrace
     artifacts:
       - app/build/outputs/bundle/release/*.aab
+      - app/build/outputs/apk/release/*.apk
+      - app/build/outputs/**/mapping.txt
