@@ -21,39 +21,19 @@ workflows:
         - $HOME/.gradle/wrapper
         - $ANDROID_HOME/.android/build-cache
     scripts:
-      - name: Verify project structure and Gradle wrapper
+      - name: Verify project structure
         script: |
           set -e
-          pwd
-          ls -la
-          if [ ! -d "$PROJECT_DIR" ]; then
-            echo "ERROR: Directory '$PROJECT_DIR' not found."
+          cd "$PROJECT_DIR"
+          if [ ! -f "build.gradle" ]; then
+            echo "ERROR: build.gradle not found inside '$PROJECT_DIR'."
             exit 1
           fi
-          cd "$PROJECT_DIR"
-          pwd
-          ls -la
-          if [ ! -f "./gradlew" ]; then
-            echo "ERROR: gradlew not found inside '$PROJECT_DIR'."
-            exit 1
-          fi
-      - name: Set up local.properties
-        script: |
-          set -e
-          cd "$PROJECT_DIR"
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
-          cat local.properties
-      - name: Grant gradlew permission
-        script: |
-          set -e
-          cd "$PROJECT_DIR"
-          chmod +x ./gradlew
       - name: Build Android AAB and APK
         script: |
           set -e
           cd "$PROJECT_DIR"
-          ./gradlew --stop || true
-          ./gradlew clean bundleRelease assembleRelease --stacktrace --no-daemon
+          gradle bundleRelease assembleRelease --stacktrace
     artifacts:
       - app/build/outputs/bundle/release/*.aab
       - app/build/outputs/apk/release/*.apk
