@@ -1,0 +1,24 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "FoxzozoxApp"
+
+// اگر ماژول اپ در مسیر پیش‌فرض ./app است:
+include ':app'
+
+// اگر پوشه واقعی ماژول طبق تصویر داخل src/برنامه/app است، خط بالا را کامنت کن و این را فعال کن:
+// include ':app'
+// project(':app').projectDir = file('src/برنامه/app')
